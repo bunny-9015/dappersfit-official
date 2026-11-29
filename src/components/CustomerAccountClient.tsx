@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { logoutUser, updateUserProfile } from "@/app/actions";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
+import { CrownIcon, PackageIcon, UserIcon, WatchIcon, MapPinIcon, TruckIcon } from "./Icons";
 
 export interface AccountUser {
   id: string;
@@ -201,8 +202,9 @@ export default function CustomerAccountClient({ user, orders }: Props) {
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold text-white">{user.name}</h1>
               {user.role === "ADMIN" ? (
-                <span className="bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#D4AF37] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                  👑 Store Admin
+                <span className="inline-flex items-center gap-1 bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#D4AF37] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                  <CrownIcon className="w-3 h-3" />
+                  Store Admin
                 </span>
               ) : (
                 <span className="bg-white/10 text-gray-300 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full">
@@ -222,7 +224,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
               href="/admin/orders"
               className="bg-[#D4AF37] hover:bg-[#b8952f] text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition shadow flex items-center gap-2"
             >
-              <span>👑 Open Admin Console</span>
+              <CrownIcon className="w-3.5 h-3.5" />
+              <span>Open Admin Console</span>
             </Link>
           )}
 
@@ -253,7 +256,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
               : "border-transparent text-gray-400 hover:text-gray-200"
           }`}
         >
-          <span>📦 My Orders</span>
+          <PackageIcon className="w-4 h-4 text-[#D4AF37]" />
+          <span>My Orders</span>
           <span className="text-xs bg-white/10 text-gray-300 px-2 py-0.5 rounded-full">
             {orders.length}
           </span>
@@ -267,7 +271,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
               : "border-transparent text-gray-400 hover:text-gray-200"
           }`}
         >
-          <span>👤 Shipping & Profile</span>
+          <UserIcon className="w-4 h-4 text-[#D4AF37]" />
+          <span>Shipping &amp; Profile</span>
         </button>
       </div>
 
@@ -276,8 +281,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
         <div className="space-y-6">
           {orders.length === 0 ? (
             <div className="bg-neutral-900 border border-white/10 rounded-2xl p-12 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto text-2xl">
-                ⌚
+              <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto text-[#D4AF37]">
+                <WatchIcon className="w-7 h-7" />
               </div>
               <h3 className="text-lg font-serif font-bold text-white">No Orders Yet</h3>
               <p className="text-xs text-gray-400 max-w-sm mx-auto">
@@ -421,8 +426,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                                 loading="lazy"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
-                                ⌚
+                              <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                <WatchIcon className="w-4 h-4" />
                               </div>
                             )}
                           </div>
@@ -510,9 +515,10 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                               type="button"
                               onClick={() => handleBookShiprocket(order.orderNumber)}
                               disabled={isBooking}
-                              className="bg-[#D4AF37] hover:bg-[#b8952f] text-black font-bold text-xs px-4 py-2 rounded-xl transition disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 bg-[#D4AF37] hover:bg-[#b8952f] text-black font-bold text-xs px-4 py-2 rounded-xl transition disabled:opacity-50"
                             >
-                              {isBooking ? "Booking on Shiprocket..." : "📦 Book Shipment & Generate Label"}
+                              <PackageIcon className="w-3.5 h-3.5" />
+                              <span>{isBooking ? "Booking on Shiprocket..." : "Book Shipment & Generate Label"}</span>
                             </button>
                           )}
                         </div>
@@ -535,7 +541,12 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                                   {scan.activity}
                                 </p>
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-gray-400 mt-0.5">
-                                  {scan.location && <span>📍 {scan.location}</span>}
+                                  {scan.location && (
+                                    <span className="inline-flex items-center gap-1">
+                                      <MapPinIcon className="w-3 h-3 text-[#D4AF37]" />
+                                      {scan.location}
+                                    </span>
+                                  )}
                                   {scan.date && <span className="font-mono">{scan.date}</span>}
                                 </div>
                               </li>
@@ -588,7 +599,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-black bg-[#D4AF37] hover:bg-[#b8952f] px-3.5 py-2 rounded-xl transition shadow"
                         >
-                          <span>📦 Shiprocket Label</span>
+                          <PackageIcon className="w-3.5 h-3.5" />
+                          <span>Shiprocket Label</span>
                         </a>
                       ) : order.orderStatus === "Confirmed" ? (
                         <button
@@ -597,7 +609,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                           disabled={isBooking}
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-black bg-[#D4AF37] hover:bg-[#b8952f] px-3.5 py-2 rounded-xl transition shadow disabled:opacity-50"
                         >
-                          <span>{isBooking ? "Generating..." : "📦 Get Shiprocket Label"}</span>
+                          <PackageIcon className="w-3.5 h-3.5" />
+                          <span>{isBooking ? "Generating..." : "Get Shiprocket Label"}</span>
                         </button>
                       ) : null}
 
@@ -607,7 +620,8 @@ export default function CustomerAccountClient({ user, orders }: Props) {
                         onClick={() => toggleLiveTracking(order.orderNumber)}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 rounded-xl transition"
                       >
-                        <span>🚚 {isExpanded ? "Hide Tracking" : "Track Live"}</span>
+                        <TruckIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
+                        <span>{isExpanded ? "Hide Tracking" : "Track Live"}</span>
                       </button>
 
                       {/* WhatsApp Support Button */}
