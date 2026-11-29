@@ -1,8 +1,21 @@
+import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
 import HeroVideo from "@/components/HeroVideo";
 import CatalogSection from "@/components/CatalogSection";
 import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
+
+const getCachedCatalog = unstable_cache(
+  async () => {
+    const [categories, products] = await Promise.all([
+      prisma.category.findMany({ orderBy: { name: "asc" } }),
+      prisma.product.findMany({ orderBy: { createdAt: "desc" } }),
+    ]);
+    return { categories, products };
+  },
+  ["dappersfit-home-catalog-v1"],
+  { revalidate: 120 }
+);
 
 export default async function Home({
   searchParams,
@@ -16,12 +29,9 @@ export default async function Home({
   let products: any[] = [];
 
   try {
-    categories = await prisma.category.findMany({
-      orderBy: { name: "asc" },
-    });
-    products = await prisma.product.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    const data = await getCachedCatalog();
+    categories = data.categories;
+    products = data.products;
   } catch (error) {
     console.error("Database query error on homepage, activating resilient fallback:", error);
     try {
@@ -33,8 +43,65 @@ export default async function Home({
     }
   }
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "DappersFit",
+        url: "https://www.dappersfit.com",
+        logo: "https://www.dappersfit.com/logo.png",
+        sameAs: ["https://www.instagram.com/dappers_fit_"],
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+91-93639-03915",
+          contactType: "customer service",
+          areaServed: "IN",
+        },
+      },
+      {
+        "@type": "WebSite",
+        name: "DappersFit Luxury Watches",
+        url: "https://www.dappersfit.com",
+      },
+      {
+        "@type": "ItemList",
+        name: "DappersFit Luxury Watch Collection",
+        numberOfItems: products.length,
+        itemListElement: products.slice(0, 60).map((p, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "Product",
+            name: p.name,
+            brand: { "@type": "Brand", name: p.brand },
+            description: p.description || `${p.brand} ${p.name} luxury timepiece from DappersFit India.`,
+            image: p.imageUrl
+              ? p.imageUrl.startsWith("http")
+                ? p.imageUrl
+                : `https://www.dappersfit.com${p.imageUrl}`
+              : "https://www.dappersfit.com/logo.png",
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "INR",
+              price: Number(p.price) || 0,
+              availability: p.inStock
+                ? "https://schema.schema.org/InStock".replace("schema.schema.org", "schema.org")
+                : "https://schema.org/OutOfStock",
+              url: `https://www.dappersfit.com/?brand=${encodeURIComponent(p.brand)}#catalog`,
+            },
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="bg-white text-gray-900 min-h-screen scroll-smooth">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* 1. Full Cinematic Video Hero Banner */}
       <section className="relative w-full h-[88vh] sm:h-[92vh] flex flex-col justify-center items-center text-center overflow-hidden py-16 px-4">
         {/* Background Video with programmatic autoplay and hardware acceleration */}

@@ -95,9 +95,10 @@ function ReviewVideoCard({
   activeAudioId,
   onToggleAudio,
   isVisible,
-}: ReviewVideoCardProps) {
+  shouldLoad,
+}: ReviewVideoCardProps & { shouldLoad: boolean }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [progress, setProgress] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
@@ -197,12 +198,12 @@ function ReviewVideoCard({
       >
         <video
           ref={videoRef}
-          src={review.videoSrc}
-          autoPlay
+          src={shouldLoad ? review.videoSrc : undefined}
+          autoPlay={shouldLoad}
           loop
           muted={!isAudioActive}
           playsInline
-          preload="auto"
+          preload="none"
           onLoadedData={() => setIsLoaded(true)}
           onTimeUpdate={handleTimeUpdate}
           onEnded={() => {
@@ -296,20 +297,26 @@ function ReviewVideoCard({
 
 export default function CustomerReviewsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [hasEnteredView, setHasEnteredView] = useState<boolean>(false);
   const [activeAudioId, setActiveAudioId] = useState<string | null>(null);
 
-  // Monitor visibility of section to optimize background playback
+  // Lazy-load review videos only when the user scrolls near the reviews section
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || !("IntersectionObserver" in window)) return;
+    if (!el || !("IntersectionObserver" in window)) {
+      setHasEnteredView(true);
+      setIsVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         setIsVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setHasEnteredView(true);
       },
-      { threshold: 0.1 }
+      { rootMargin: "200px 0px", threshold: 0.05 }
     );
 
     observer.observe(el);
@@ -378,6 +385,7 @@ export default function CustomerReviewsSection() {
               activeAudioId={activeAudioId}
               onToggleAudio={handleToggleAudio}
               isVisible={isVisible}
+              shouldLoad={hasEnteredView}
             />
           ))}
         </div>

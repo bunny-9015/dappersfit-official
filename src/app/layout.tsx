@@ -13,43 +13,95 @@ import Script from 'next/script'
 const cinzel = Cinzel({
   subsets: ['latin'],
   variable: '--font-cinzel',
-  weight: ['400', '600', '700', '800', '900'],
+  weight: ['600', '700', '800'],
   display: 'swap',
 })
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['500', '700'],
   display: 'swap',
 })
 
 const montserrat = Montserrat({
   subsets: ['latin'],
   variable: '--font-montserrat',
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['500', '600', '700'],
   display: 'swap',
 })
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-jakarta',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 })
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-space',
-  weight: ['500', '600', '700'],
+  weight: ['600', '700'],
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'DappersFit | Premium Timepieces',
-  description: 'Premium luxury watches and timepieces.',
+  metadataBase: new URL('https://www.dappersfit.com'),
+  title: {
+    default: 'DappersFit | Luxury Watches & Automatic Timepieces India',
+    template: '%s | DappersFit India',
+  },
+  description:
+    'Shop premium luxury watches online in India at DappersFit — Rolex, Patek Philippe Automatic, Richard Mille, Omega, Rado, Hublot, Tissot, Fossil, Diesel, Casio, G-Shock, Versace, Carrera, Invicta & Michael Kors. Instant UPI & ₹150 COD Pan-India with live Shiprocket tracking.',
+  keywords: [
+    'DappersFit',
+    'luxury watches India',
+    'Rolex watches India',
+    'Patek Philippe Automatic watch',
+    'Richard Mille watches',
+    'Rado watches',
+    'Omega watches',
+    'Hublot watches',
+    'Tissot watches',
+    'Fossil watches',
+    'Diesel watches',
+    'G-Shock watches',
+    'Casio watches',
+    'Versace watches',
+    'Michael Kors watches',
+    'COD luxury watches India',
+  ],
+  alternates: {
+    canonical: 'https://www.dappersfit.com',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: 'https://www.dappersfit.com',
+    siteName: 'DappersFit',
+    title: 'DappersFit | Luxury Watches & Automatic Timepieces India',
+    description:
+      'Curated luxury timepieces with Instant UPI & ₹150 COD across India. Rolex, Patek Philippe, Richard Mille, Rado, Omega, Hublot, Tissot, Fossil, Diesel & more.',
+    images: [{ url: '/logo.png', width: 800, height: 420, alt: 'DappersFit Luxury Watches' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'DappersFit | Luxury Watches India',
+    description: 'Shop Rolex, Patek Philippe, Richard Mille, Rado, Omega, Hublot, Fossil & Diesel watches with Pan-India COD & live Shiprocket tracking.',
+    images: ['/logo.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+  },
   icons: {
-    icon: '/logo-icon.png',
+    icon: [
+      { url: '/logo-icon.png', type: 'image/png' },
+      { url: '/icon.png', type: 'image/png' },
+    ],
+    shortcut: '/logo-icon.png',
+    apple: '/apple-icon.png',
   },
 }
 
@@ -70,7 +122,7 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${cinzel.variable} ${playfair.variable} ${montserrat.variable} ${jakarta.variable} ${spaceGrotesk.variable}`}>
       <head>
-        <link rel="preload" href="/showcase.mp4?v=3" as="video" type="video/mp4" />
+        <link rel="preconnect" href="https://pay.dappersfit.com" />
         {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
           <Script id="meta-pixel" strategy="afterInteractive">
             {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${process.env.NEXT_PUBLIC_META_PIXEL_ID}');fbq('track','PageView');`}

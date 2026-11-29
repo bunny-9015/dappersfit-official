@@ -155,8 +155,8 @@ export async function confirmYoupiPayment(
   try {
     let targetSessionId = paymentIdOrOrderId;
 
-    // If given an order ID (e.g. DF-123456), look up its session ID in YouPI
-    if (targetSessionId.startsWith("DF-") || targetSessionId.startsWith("ORDER-")) {
+    // If given an order ID (e.g. D-123456 or DF-123456), look up its session ID in YouPI
+    if (targetSessionId.startsWith("D-") || targetSessionId.startsWith("DF-") || targetSessionId.startsWith("ORDER-")) {
       const listRes = await fetch(
         `${YOUPI_API_URL}/api/v1/admin/payments?merchantId=${YOUPI_MERCHANT_ID}`,
         {

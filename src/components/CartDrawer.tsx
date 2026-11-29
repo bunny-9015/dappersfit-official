@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { createOrder, getUserSession, confirmOrderPayment } from "@/app/actions";
+import { createOrder, confirmOrderPayment } from "@/app/actions";
+import InlineCheckoutAuth from "./InlineCheckoutAuth";
 import PriceTag from "./PriceTag";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 import YoupiModal from "@/components/YoupiModal";
@@ -103,9 +104,11 @@ export default function CartDrawer() {
   // Load user session whenever cart opens so checkout requires login & prefills customer details
   useEffect(() => {
     if (!isOpen) return;
-    getUserSession()
-      .then((sess) => {
-        setUserSession(sess || null);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const sess = d?.user || null;
+        setUserSession(sess);
         setSessionChecked(true);
         if (sess) {
           setFormData((prev) => ({
@@ -154,7 +157,7 @@ export default function CartDrawer() {
   };
 
   const generateWhatsAppMessage = (currentOrderId?: string) => {
-    const id = currentOrderId || `DF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const id = currentOrderId || `D-${Math.floor(100000 + Math.random() * 900000)}`;
     let message = `*DAPPERSFIT LUXURY TIMEPIECES - ORDER #${id}*\n\n`;
     message += `*ORDER SUMMARY:*\n`;
     items.forEach((item, index) => {
@@ -185,7 +188,7 @@ export default function CartDrawer() {
   };
 
   const handleWhatsAppOrder = async () => {
-    const id = `DF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const id = `D-${Math.floor(100000 + Math.random() * 900000)}`;
     try {
       await createOrder({
         orderNumber: id,
@@ -219,6 +222,7 @@ export default function CartDrawer() {
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     setPaymentError(null);
+    if (!userSession) return;
     if (!validateForm()) return;
     setShowTermsModal(true);
   };
@@ -226,8 +230,9 @@ export default function CartDrawer() {
   const executeOrderPayment = async () => {
     setShowTermsModal(false);
     setPaymentError(null);
+    if (!userSession) return;
 
-    const newId = `DF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const newId = `D-${Math.floor(100000 + Math.random() * 900000)}`;
     const isCod = formData.paymentMethod === "cod";
     const chargeAmount = isCod ? codAdvance : finalTotal;
     const balanceDue = isCod ? codBalance : 0;
@@ -828,30 +833,25 @@ export default function CartDrawer() {
               )}
 
               {/* STEP 2: CHECKOUT FORM (LOGIN REQUIRED) */}
-              {step === "checkout" && sessionChecked && !userSession && (
-                <div className="text-center py-10 space-y-4">
-                  <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-[#996515] flex items-center justify-center text-2xl">
-                    🔒
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-lg font-serif font-bold text-gray-900">
-                      Sign In Required to Place Order
-                    </h3>
-                    <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-                      Please sign in or create a free account so your order, invoice, and live tracking automatically appear in <strong>My Orders</strong>.
-                    </p>
-                  </div>
-                  <Link
-                    href="/login?redirect=/cart&error=login_required"
-                    onClick={() => setIsOpen(false)}
-                    className="inline-block px-7 py-3.5 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition"
-                  >
-                    Sign In / Create Account →
-                  </Link>
-                </div>
+              {step === "checkout" && !sessionChecked && (
+                <div className="py-12 text-center text-xs text-gray-500">Checking account session...</div>
               )}
 
-              {step === "checkout" && (!sessionChecked || userSession) && (
+              {step === "checkout" && sessionChecked && !userSession && (
+                <InlineCheckoutAuth
+                  redirectPath="/cart"
+                  onAuthenticated={(u) => {
+                    setUserSession(u);
+                    setFormData((prev) => ({
+                      ...prev,
+                      fullName: prev.fullName || u.name || "",
+                      phone: prev.phone || u.phone || "",
+                    }));
+                  }}
+                />
+              )}
+
+              {step === "checkout" && sessionChecked && userSession && (
                 <form onSubmit={handlePlaceOrder} className="space-y-5">
                   {/* Compact Total Bar */}
                   <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between text-xs">

@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { createOrder, getUserSession, confirmOrderPayment } from "@/app/actions";
+import { createOrder, confirmOrderPayment } from "@/app/actions";
+import InlineCheckoutAuth from "@/components/InlineCheckoutAuth";
 import PriceTag from "@/components/PriceTag";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 import YoupiModal from "@/components/YoupiModal";
@@ -98,9 +99,11 @@ export default function CartPage() {
   const payableNow = formData.paymentMethod === "cod" ? codAdvance : finalTotal;
 
   useEffect(() => {
-    getUserSession()
-      .then((session) => {
-        setUserSession(session || null);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const session = d?.user || null;
+        setUserSession(session);
         setSessionChecked(true);
         if (session) {
           setFormData((prev) => ({
@@ -204,7 +207,7 @@ export default function CartPage() {
     setShowTermsModal(false);
     setPaymentError(null);
 
-    const newId = `DF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const newId = `D-${Math.floor(100000 + Math.random() * 900000)}`;
     const isCod = formData.paymentMethod === "cod";
     const chargeAmount = isCod ? codAdvance : finalTotal;
     const balanceDue = isCod ? codBalance : 0;
@@ -533,24 +536,22 @@ export default function CartPage() {
               </div>
 
               {/* Shipping & Payment Form (Login Required) */}
-              {sessionChecked && !userSession ? (
-                <div className="bg-white rounded-3xl border border-gray-200 p-8 text-center space-y-4 shadow-xs">
-                  <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 text-[#996515] flex items-center justify-center text-2xl">
-                    🔒
-                  </div>
-                  <h2 className="text-xl font-serif font-bold text-gray-900">
-                    Sign In Required to Place Order
-                  </h2>
-                  <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                    Sign in or create an account first so your order &amp; invoice automatically appear in <strong>My Orders</strong>.
-                  </p>
-                  <Link
-                    href="/login?redirect=/cart&error=login_required"
-                    className="inline-block px-7 py-3.5 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition"
-                  >
-                    Sign In / Create Account →
-                  </Link>
+              {!sessionChecked ? (
+                <div className="bg-white rounded-3xl border border-gray-200 p-8 text-center text-xs text-gray-500 shadow-xs">
+                  Checking account session...
                 </div>
+              ) : !userSession ? (
+                <InlineCheckoutAuth
+                  redirectPath="/cart"
+                  onAuthenticated={(u) => {
+                    setUserSession(u);
+                    setFormData((prev) => ({
+                      ...prev,
+                      fullName: prev.fullName || u.name || "",
+                      phone: prev.phone || u.phone || "",
+                    }));
+                  }}
+                />
               ) : (
               <form onSubmit={handleProceedOrder} className="bg-white rounded-3xl border border-gray-200 p-6 space-y-5 shadow-xs">
                 <h2 className="text-lg font-serif font-bold text-gray-900 border-b border-gray-100 pb-3">

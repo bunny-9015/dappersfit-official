@@ -13,8 +13,8 @@ export async function GET(request: Request) {
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const origin = new URL(request.url).origin;
-  const redirectUri = `${process.env.NEXT_PUBLIC_APP_URL || origin}/api/auth/callback/google`;
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/+$/, "");
+  const redirectUri = `${baseUrl}/api/auth/callback/google`;
 
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(new URL("/login?error=google_oauth_pending", request.url));

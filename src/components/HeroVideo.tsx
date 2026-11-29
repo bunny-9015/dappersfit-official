@@ -83,7 +83,7 @@ export default function HeroVideo() {
         loop
         muted={isMuted}
         playsInline
-        preload="auto"
+        preload="metadata"
         disablePictureInPicture
         disableRemotePlayback
         className="w-full h-full object-cover pointer-events-none"

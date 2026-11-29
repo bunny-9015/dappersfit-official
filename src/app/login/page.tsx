@@ -3,15 +3,17 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loginUser, registerUser } from "@/app/actions";
 
 function UnifiedAuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get("redirect") || "/";
   const errorParam = searchParams.get("error");
+  const modeParam = (searchParams.get("mode") || "").toLowerCase();
 
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(
+    modeParam === "register" || modeParam === "signup" ? "register" : "login"
+  );
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -45,18 +47,28 @@ function UnifiedAuthForm() {
     setLoading(true);
     setErrorMessage(null);
 
-    const res = await loginUser(loginForm);
-    setLoading(false);
+    try {
+      const resp = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loginForm),
+      });
+      const res = await resp.json();
+      setLoading(false);
 
-    if (res.success && res.user) {
-      if (res.user.role === "ADMIN") {
-        router.push(redirectUrl.includes("admin") ? redirectUrl : "/admin/orders");
+      if (res.success && res.user) {
+        if (res.user.role === "ADMIN") {
+          router.push(redirectUrl.includes("admin") ? redirectUrl : "/admin/orders");
+        } else {
+          router.push(redirectUrl.includes("admin") ? "/account" : redirectUrl);
+        }
+        router.refresh();
       } else {
-        router.push(redirectUrl.includes("admin") ? "/account" : redirectUrl);
+        setErrorMessage(res.error || "Invalid email or password.");
       }
-      router.refresh();
-    } else {
-      setErrorMessage(res.error || "Invalid email or password.");
+    } catch {
+      setLoading(false);
+      setErrorMessage("Network error. Please try again.");
     }
   };
 
@@ -65,15 +77,25 @@ function UnifiedAuthForm() {
     setLoading(true);
     setErrorMessage(null);
 
-    const res = await registerUser(registerForm);
-    setLoading(false);
+    try {
+      const resp = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(registerForm),
+      });
+      const res = await resp.json();
+      setLoading(false);
 
-    if (res.success && res.user) {
-      setSuccessMessage("Account created! Redirecting...");
-      router.push(redirectUrl.includes("admin") ? "/account" : redirectUrl);
-      router.refresh();
-    } else {
-      setErrorMessage(res.error || "Failed to create account.");
+      if (res.success && res.user) {
+        setSuccessMessage("Account created! Redirecting...");
+        router.push(redirectUrl.includes("admin") ? "/account" : redirectUrl);
+        router.refresh();
+      } else {
+        setErrorMessage(res.error || "Failed to create account.");
+      }
+    } catch {
+      setLoading(false);
+      setErrorMessage("Network error. Please try again.");
     }
   };
 
