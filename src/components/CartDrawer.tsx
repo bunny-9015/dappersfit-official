@@ -88,6 +88,12 @@ export default function CartDrawer() {
     method: "upi" | "cod";
     invoice: InvoicePayload;
   } | null>(null);
+  const [shiprocketInfo, setShiprocketInfo] = useState<{
+    awb?: string;
+    labelUrl?: string;
+    courier?: string;
+    booking?: boolean;
+  } | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const codAdvance = COD_ADVANCE_AMOUNT;
@@ -253,6 +259,7 @@ export default function CartDrawer() {
           shippingMethod,
           taxAmount,
           totalAmount: finalTotal,
+          notes: includeOgRolexBox && hasRolexInCart ? "+ OG Rolex Box" : undefined,
           items: items.map((it) => ({
             productId: it.id,
             productName: it.name,
@@ -381,16 +388,26 @@ export default function CartDrawer() {
   const handleYoupiPaymentSuccess = (paymentId: string) => {
     setShowYoupiModal(false);
     const refOrder = activeOrderRef.current.orderNumber || orderId;
-    if (refOrder) {
-      confirmOrderPayment(refOrder, paymentId, activeOrderRef.current.isCod).catch(() => {});
-    }
+    setStep("success");
+    clearCart();
     trackStoreEvent("Purchase", {
       value: confirmedSummary?.paidNow ?? payableNow,
       orderId: refOrder || undefined,
       numItems: totalCount || 1,
     });
-    setStep("success");
-    clearCart();
+    if (refOrder) {
+      setShiprocketInfo({ booking: true });
+      confirmOrderPayment(refOrder, paymentId, activeOrderRef.current.isCod)
+        .then((res: any) => {
+          const sr = res?.shiprocket;
+          if (sr?.success) {
+            setShiprocketInfo({ awb: sr.awb, labelUrl: sr.labelUrl, courier: sr.courier, booking: false });
+          } else {
+            setShiprocketInfo({ booking: false });
+          }
+        })
+        .catch(() => setShiprocketInfo({ booking: false }));
+    }
   };
 
   useEffect(() => {
@@ -1079,15 +1096,28 @@ export default function CartDrawer() {
                   </div>
 
                   <div className="space-y-2.5 pt-1">
-                    {confirmedSummary?.invoice && (
+                    {shiprocketInfo?.booking ? (
+                      <div className="w-full py-3 bg-gray-100 text-gray-700 font-semibold text-xs rounded-xl text-center">
+                        📦 Generating Shiprocket Shipping Label &amp; AWB...
+                      </div>
+                    ) : shiprocketInfo?.labelUrl ? (
+                      <a
+                        href={shiprocketInfo.labelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3.5 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md flex items-center justify-center gap-2"
+                      >
+                        <span>📦 Download Shiprocket Label ({shiprocketInfo.courier || "AWB " + shiprocketInfo.awb})</span>
+                      </a>
+                    ) : confirmedSummary?.invoice ? (
                       <button
                         type="button"
                         onClick={() => downloadOrPrintInvoice(confirmedSummary.invoice)}
                         className="w-full py-3.5 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <span>📄 Download / Print Invoice (PDF)</span>
+                        <span>📄 Download Order Summary (PDF)</span>
                       </button>
-                    )}
+                    ) : null}
                     <Link
                       href="/account"
                       onClick={() => {
@@ -1096,7 +1126,7 @@ export default function CartDrawer() {
                       }}
                       className="block w-full py-3 bg-amber-50 hover:bg-amber-100 text-[#996515] border border-amber-200 font-bold text-xs uppercase tracking-wider rounded-xl transition text-center"
                     >
-                      View in My Orders
+                      Track Order Live in My Orders →
                     </Link>
                     <button
                       type="button"

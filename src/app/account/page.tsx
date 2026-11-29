@@ -83,6 +83,12 @@ export default async function AccountPage() {
             shippingMethod: o.shippingMethod,
             taxAmount: o.taxAmount,
             totalAmount: o.totalAmount,
+            shiprocketOrderId: o.shiprocketOrderId,
+            shiprocketShipmentId: o.shiprocketShipmentId,
+            shiprocketAwb: o.shiprocketAwb,
+            shiprocketCourier: o.shiprocketCourier,
+            shiprocketLabelUrl: o.shiprocketLabelUrl,
+            shiprocketTrackingUrl: o.shiprocketTrackingUrl,
             createdAt: o.createdAt.toISOString(),
             items: o.items.map((i) => ({
               id: i.id,

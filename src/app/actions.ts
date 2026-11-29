@@ -10,6 +10,7 @@ import {
   getCurrentSession,
   clearSession,
 } from "@/lib/auth";
+import { bookOrderOnShiprocket } from "@/lib/shiprocket";
 
 export async function submitWatchRequest(formData: FormData) {
   const brand = formData.get("brand") as String;
@@ -224,6 +225,7 @@ export async function createOrder(data: {
   shippingMethod?: string;
   taxAmount?: number;
   totalAmount: number;
+  notes?: string;
   items: Array<{
     productId?: string;
     productName: string;
@@ -258,6 +260,7 @@ export async function createOrder(data: {
         shippingMethod: data.shippingMethod || "standard",
         taxAmount: data.taxAmount || 0,
         totalAmount: data.totalAmount,
+        notes: data.notes || null,
         items: {
           create: data.items.map((item) => ({
             productId: item.productId || null,
@@ -295,6 +298,9 @@ export async function confirmOrderPayment(
     const existing = await prisma.order.findUnique({ where: { orderNumber: clean } });
     if (!existing) return { success: false };
 
+    const existingNote = existing.notes || "";
+    const ogTag = /og\s*rolex\s*box/i.test(existingNote) ? " • + OG Rolex Box" : "";
+
     await prisma.order.update({
       where: { orderNumber: clean },
       data: {
@@ -303,13 +309,20 @@ export async function confirmOrderPayment(
         ...(session?.userId && !existing.userId ? { userId: session.userId } : {}),
         ...(session?.email && !existing.customerEmail ? { customerEmail: session.email } : {}),
         notes: isCodFee
-          ? `COD Prepaid Fee ₹150 Paid via YouPI | Full Balance ₹${existing.totalAmount} on delivery | Ref: ${paymentRef || "youpi_verified"}`
-          : `Paid via YouPI UPI | Ref: ${paymentRef || "youpi_verified"}`,
+          ? `COD Prepaid Fee ₹150 Paid via YouPI | Full Balance ₹${existing.totalAmount} on delivery | Ref: ${paymentRef || "youpi_verified"}${ogTag}`
+          : `Paid via YouPI UPI | Ref: ${paymentRef || "youpi_verified"}${ogTag}`,
       },
     });
+
+    // Immediately auto-book on Shiprocket (Prepaid if full UPI, COD for full amount if ₹150 COD fee)
+    const shiprocket = await bookOrderOnShiprocket(clean).catch((err) => ({
+      success: false,
+      error: err?.message || "Shiprocket booking pending",
+    }));
+
     revalidatePath("/account");
     revalidatePath("/admin/orders");
-    return { success: true };
+    return { success: true, shiprocket };
   } catch (error) {
     console.error("confirmOrderPayment error:", error);
     return { success: false };

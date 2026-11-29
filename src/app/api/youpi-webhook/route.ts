@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import prisma from "@/lib/prisma";
 import { YOUPI_WEBHOOK_SECRET, verifyYoupiWebhook } from "@/lib/youpi";
+import { bookOrderOnShiprocket } from "@/lib/shiprocket";
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,10 +56,14 @@ export async function POST(req: NextRequest) {
             orderStatus: "Confirmed",
             paymentMethod: isCodAdvance ? "cod_advance" : "youpi_upi",
             notes: isCodAdvance
-              ? `COD Prepaid Fee ₹${paidNum || 150} Paid via YouPI | Full Balance ₹${balanceDue} on delivery | Ref: ${ref}`
-              : `YouPI Authoritative Webhook | Ref: ${ref} | Amount: ${amount || ""}`,
+              ? `COD Prepaid Fee ₹${paidNum || 150} Paid via YouPI | Full Balance ₹${balanceDue} on delivery | Ref: ${ref}${/og\s*rolex\s*box/i.test(existing?.notes || "") ? " • + OG Rolex Box" : ""}`
+              : `YouPI Authoritative Webhook | Ref: ${ref} | Amount: ${amount || ""}${/og\s*rolex\s*box/i.test(existing?.notes || "") ? " • + OG Rolex Box" : ""}`,
           },
         });
+        // Auto-book on Shiprocket if not already booked by client confirmation
+        await bookOrderOnShiprocket(cleanOrderId).catch((srErr) =>
+          console.warn("[YouPI Webhook] Shiprocket auto-book skipped:", srErr)
+        );
       } catch (err) {
         console.warn("[YouPI Webhook] Order update skipped in DB:", err);
       }

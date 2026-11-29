@@ -49,6 +49,12 @@ export default function CartPage() {
   const [orderId, setOrderId] = useState("");
   const [paymentId, setPaymentId] = useState("");
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [shiprocketInfo, setShiprocketInfo] = useState<{
+    awb?: string;
+    labelUrl?: string;
+    courier?: string;
+    booking?: boolean;
+  } | null>(null);
   const [confirmedSummary, setConfirmedSummary] = useState<{
     total: number;
     paidNow: number;
@@ -111,16 +117,26 @@ export default function CartPage() {
     setPaymentId(pId);
     setShowYoupiModal(false);
     const refOrder = activeOrderRef.current.orderNumber || orderId;
-    if (refOrder) {
-      confirmOrderPayment(refOrder, pId, activeOrderRef.current.isCod).catch(() => {});
-    }
+    setOrderConfirmed(true);
+    clearCart();
     trackStoreEvent("Purchase", {
       value: confirmedSummary?.paidNow ?? payableNow,
       orderId: refOrder || undefined,
       numItems: totalCount || 1,
     });
-    setOrderConfirmed(true);
-    clearCart();
+    if (refOrder) {
+      setShiprocketInfo({ booking: true });
+      confirmOrderPayment(refOrder, pId, activeOrderRef.current.isCod)
+        .then((res: any) => {
+          const sr = res?.shiprocket;
+          if (sr?.success) {
+            setShiprocketInfo({ awb: sr.awb, labelUrl: sr.labelUrl, courier: sr.courier, booking: false });
+          } else {
+            setShiprocketInfo({ booking: false });
+          }
+        })
+        .catch(() => setShiprocketInfo({ booking: false }));
+    }
   };
 
   useEffect(() => {
@@ -220,6 +236,7 @@ export default function CartPage() {
           shippingMethod,
           taxAmount,
           totalAmount: finalTotal,
+          notes: includeOgRolexBox && hasRolexInCart ? "+ OG Rolex Box" : undefined,
           items: items.map((it) => ({
             productId: it.id,
             productName: it.name,
@@ -420,20 +437,33 @@ export default function CartPage() {
               )}
             </div>
             <div className="flex flex-col sm:flex-row gap-3 justify-center flex-wrap">
-              {confirmedSummary?.invoice && (
+              {shiprocketInfo?.booking ? (
+                <span className="px-6 py-3 bg-gray-100 text-gray-700 font-semibold text-xs rounded-xl">
+                  📦 Generating Shiprocket Label...
+                </span>
+              ) : shiprocketInfo?.labelUrl ? (
+                <a
+                  href={shiprocketInfo.labelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md"
+                >
+                  📦 Download Shiprocket Label
+                </a>
+              ) : confirmedSummary?.invoice ? (
                 <button
                   type="button"
                   onClick={() => downloadOrPrintInvoice(confirmedSummary.invoice)}
                   className="px-6 py-3 bg-gray-900 hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-md cursor-pointer"
                 >
-                  📄 Download / Print Invoice (PDF)
+                  📄 Download Order Summary (PDF)
                 </button>
-              )}
+              ) : null}
               <Link
                 href="/account"
                 className="px-6 py-3 bg-amber-50 hover:bg-amber-100 text-[#996515] border border-amber-200 font-bold text-xs uppercase tracking-wider rounded-xl transition"
               >
-                View in My Orders
+                Track Live in My Orders →
               </Link>
               <Link
                 href="/"
