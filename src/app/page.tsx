@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import HeroVideo from "@/components/HeroVideo";
 import CatalogSection from "@/components/CatalogSection";
 import CustomerReviewsSection from "@/components/CustomerReviewsSection";
+import { ShieldCheckIcon, ZapIcon, TruckIcon, StarIcon } from "@/components/Icons";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 
 const getCachedCatalog = unstable_cache(
@@ -146,22 +147,30 @@ export default async function Home({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <div className="flex flex-col items-center text-center gap-1.5 p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
-              <span className="w-8 h-8 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center text-sm font-bold">✓</span>
+              <span className="w-9 h-9 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center">
+                <ShieldCheckIcon className="w-4 h-4" />
+              </span>
               <span className="text-gray-900 font-brand font-bold text-xs tracking-wider uppercase">100% Verified Quality</span>
               <span className="text-[11px] text-gray-500 font-sans">Multi-point QC inspection</span>
             </div>
             <div className="flex flex-col items-center text-center gap-1.5 p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
-              <span className="w-8 h-8 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center text-sm font-bold">⚡</span>
+              <span className="w-9 h-9 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center">
+                <ZapIcon className="w-4 h-4" />
+              </span>
               <span className="text-gray-900 font-brand font-bold text-xs tracking-wider uppercase">Instant UPI &amp; ₹150 COD</span>
               <span className="text-[11px] text-gray-500 font-sans">Auto-verified secure checkout</span>
             </div>
             <div className="flex flex-col items-center text-center gap-1.5 p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
-              <span className="w-8 h-8 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center text-sm font-bold">✈</span>
+              <span className="w-9 h-9 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center">
+                <TruckIcon className="w-4 h-4" />
+              </span>
               <span className="text-gray-900 font-brand font-bold text-xs tracking-wider uppercase">Pan-India Express</span>
               <span className="text-[11px] text-gray-500 font-sans">Insured doorstep delivery</span>
             </div>
             <div className="flex flex-col items-center text-center gap-1.5 p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
-              <span className="w-8 h-8 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center text-sm font-bold">★</span>
+              <span className="w-9 h-9 rounded-full bg-amber-50 text-[#996515] border border-amber-200/70 flex items-center justify-center">
+                <StarIcon className="w-4 h-4" />
+              </span>
               <span className="text-gray-900 font-brand font-bold text-xs tracking-wider uppercase">Personal Concierge</span>
               <span className="text-[11px] text-gray-500 font-sans">Direct WhatsApp support</span>
             </div>

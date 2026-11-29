@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { BrandCategory } from "@/lib/brandUtils";
 
 interface BrandExploreSectionProps {
@@ -324,13 +325,14 @@ export default function BrandExploreSection({
                   {/* Representative Watch Image Container - Generous & Cinematic */}
                   <div className="relative flex-1 w-full bg-gradient-to-b from-gray-50/90 via-gray-100/30 to-white p-5 sm:p-7 flex items-center justify-center overflow-hidden border-b border-gray-100/80">
                     {brand.imageUrl ? (
-                      <img
+                      <Image
                         src={brand.imageUrl}
                         alt={`${brand.displayName} luxury watches`}
-                        loading="lazy"
-                        decoding="async"
+                        fill
+                        sizes="(max-width: 640px) 280px, 355px"
+                        quality={72}
                         draggable={false}
-                        className="w-full h-full object-contain pointer-events-none select-none transform-gpu transition-transform duration-300 ease-out group-hover:scale-106"
+                        className="object-contain p-5 pointer-events-none select-none transform-gpu transition-transform duration-300 ease-out group-hover:scale-106"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center text-gray-400">

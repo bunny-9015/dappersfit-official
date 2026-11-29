@@ -110,6 +110,7 @@ import CartDrawer from "@/components/CartDrawer";
 import FloatingCartButton from "@/components/FloatingCartButton";
 import NavbarCartButton from "@/components/NavbarCartButton";
 import { NavbarDesktopAuthLinks, NavbarRightAuthActions } from "@/components/NavbarAuthLinks";
+import { StarIcon, WatchIcon, ZapIcon } from "@/components/Icons";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 
 export default function RootLayout({
@@ -149,20 +150,20 @@ export default function RootLayout({
             <div className="animate-marquee">
               {[0, 1].map((dup) => (
                 <div key={dup} className="flex items-center gap-10 pr-10 whitespace-nowrap">
-                  <span>
-                    <span className="text-[#D4AF37] mr-1.5">★</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <StarIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
                     <strong className="text-[#D4AF37]">SALE IS LIVE</strong> — Luxury Timepieces at Unmatched Value
                   </span>
-                  <span>
-                    <span className="text-[#D4AF37] mr-1.5">⌚</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <WatchIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
                     Get Branded Watches from <strong className="text-[#D4AF37]">DappersFit</strong> Now!
                   </span>
-                  <span>
-                    <span className="text-emerald-400 mr-1.5">⚡</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ZapIcon className="w-3.5 h-3.5 text-emerald-400" />
                     Instant UPI &amp; ₹150 COD Prepaid Available Pan-India
                   </span>
-                  <span>
-                    <span className="text-pink-400 mr-1.5">★</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <StarIcon className="w-3.5 h-3.5 text-pink-400" />
                     Daily New Arrivals &amp; Unboxing on Instagram:{" "}
                     <span className="font-bold text-[#D4AF37] underline underline-offset-2">@dappers_fit_</span> →
                   </span>

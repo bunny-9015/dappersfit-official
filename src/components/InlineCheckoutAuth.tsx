@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ShieldCheckIcon } from "./Icons";
 
 interface AuthUser {
   userId: string;
@@ -65,8 +66,8 @@ export default function InlineCheckoutAuth({ redirectPath, onAuthenticated }: Pr
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 shadow-xs">
       <div className="text-center space-y-1">
-        <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200 text-[#996515] flex items-center justify-center mx-auto text-lg">
-          🔒
+        <div className="w-11 h-11 rounded-full bg-amber-50 border border-amber-200 text-[#996515] flex items-center justify-center mx-auto">
+          <ShieldCheckIcon className="w-5 h-5" />
         </div>
         <h3 className="text-base font-serif font-bold text-gray-900">Sign In or Create Account to Pay</h3>
         <p className="text-[11px] text-gray-500">

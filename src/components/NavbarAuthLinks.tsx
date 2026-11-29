@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserIcon, CrownIcon, PackageIcon } from "./Icons";
 
 interface SessionUser {
   userId: string;
@@ -34,16 +35,18 @@ export function NavbarDesktopAuthLinks() {
     <>
       <Link
         href="/account"
-        className="border-transparent text-gray-700 hover:text-black inline-flex items-center px-1 pt-1 border-b-2 text-xs font-brand font-semibold uppercase tracking-wider"
+        className="border-transparent text-gray-700 hover:text-black inline-flex items-center gap-1.5 px-1 pt-1 border-b-2 text-xs font-brand font-semibold uppercase tracking-wider"
       >
-        👤 My Orders
+        <PackageIcon className="w-3.5 h-3.5 text-[#996515]" />
+        <span>My Orders</span>
       </Link>
       {session.role === "ADMIN" && (
         <Link
           href="/admin/orders"
-          className="border-transparent text-amber-700 hover:text-black inline-flex items-center px-2 py-1 rounded-md text-xs font-brand font-bold uppercase tracking-wider bg-amber-50 border border-amber-200 ml-4 transition"
+          className="border-transparent text-amber-700 hover:text-black inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-brand font-bold uppercase tracking-wider bg-amber-50 border border-amber-200 ml-4 transition"
         >
-          👑 Admin Portal
+          <CrownIcon className="w-3.5 h-3.5" />
+          <span>Admin Portal</span>
         </Link>
       )}
     </>
@@ -89,17 +92,19 @@ export function NavbarRightAuthActions() {
       {session?.role === "ADMIN" && (
         <Link
           href="/admin/orders"
-          className="inline-flex sm:hidden items-center px-2 py-1 rounded-lg text-xs font-brand font-bold bg-amber-50 text-amber-900 border border-amber-200 shadow-xs uppercase tracking-wider"
+          className="inline-flex sm:hidden items-center gap-1 px-2 py-1 rounded-lg text-xs font-brand font-bold bg-amber-50 text-amber-900 border border-amber-200 shadow-xs uppercase tracking-wider"
         >
-          👑 Admin
+          <CrownIcon className="w-3.5 h-3.5" />
+          <span>Admin</span>
         </Link>
       )}
       {session ? (
         <Link
           href="/account"
-          className="inline-flex items-center gap-1 text-xs font-brand font-semibold text-gray-700 hover:text-black px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-brand font-semibold text-gray-700 hover:text-black px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition"
         >
-          <span>👤 {session.name.split(" ")[0]}</span>
+          <UserIcon className="w-3.5 h-3.5 text-[#996515]" />
+          <span>{session.name.split(" ")[0]}</span>
         </Link>
       ) : (
         <Link

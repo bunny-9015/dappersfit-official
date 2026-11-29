@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import WatchInspectionModal from "./WatchInspectionModal";
 import PriceTag from "./PriceTag";
@@ -344,15 +345,13 @@ export default function CatalogSection({
                     {/* Image Container: Clean light background so watch photos blend seamlessly */}
                     <div className="relative aspect-square w-full bg-gray-50 p-6 flex items-center justify-center overflow-hidden border-b border-gray-100">
                       {product.imageUrl ? (
-                        <img
+                        <Image
                           src={product.imageUrl}
                           alt={product.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-300 transform-gpu will-change-transform"
-                          style={{
-                            transform: "translate3d(0, 0, 0)",
-                          }}
+                          fill
+                          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 23vw"
+                          quality={72}
+                          className="object-contain p-4 transform group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="text-gray-400 text-xs text-center">

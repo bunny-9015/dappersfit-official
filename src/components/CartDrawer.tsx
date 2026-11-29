@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { createOrder, confirmOrderPayment } from "@/app/actions";
 import InlineCheckoutAuth from "./InlineCheckoutAuth";
+import { LockIcon, ZapIcon } from "./Icons";
 import PriceTag from "./PriceTag";
 import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 import YoupiModal from "@/components/YoupiModal";
@@ -101,11 +102,14 @@ export default function CartDrawer() {
   const codBalance = Math.max(0, finalTotal);
   const payableNow = formData.paymentMethod === "cod" ? codAdvance : finalTotal;
 
-  // Load user session & pre-warm YouPI gateway whenever cart opens so payment launches fast
+  // Pre-fetch user session on mount & refresh when cart opens (with 2.5s timeout so checkout never hangs)
   useEffect(() => {
-    if (!isOpen) return;
-    fetch("https://pay-api.dappersfit.com/health", { mode: "no-cors" }).catch(() => {});
-    fetch("/api/auth/me", { cache: "no-store" })
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    if (isOpen) {
+      fetch("https://pay-api.dappersfit.com/health", { mode: "no-cors" }).catch(() => {});
+    }
+    fetch("/api/auth/me", { cache: "no-store", signal: ctrl.signal })
       .then((r) => r.json())
       .then((d) => {
         const sess = d?.user || null;
@@ -118,7 +122,12 @@ export default function CartDrawer() {
           }));
         }
       })
-      .catch(() => setSessionChecked(true));
+      .catch(() => setSessionChecked(true))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [isOpen]);
 
   // Lock background scroll & support Escape key when popup is open
@@ -1167,8 +1176,14 @@ export default function CartDrawer() {
                 </button>
 
                 <div className="flex items-center justify-between text-[11px] text-gray-500 pt-0.5">
-                  <span>🔒 256-bit Encrypted UPI</span>
-                  <span>⚡ COD available with ₹{COD_ADVANCE_AMOUNT} prepaid fee</span>
+                  <span className="inline-flex items-center gap-1">
+                    <LockIcon className="w-3.5 h-3.5 text-emerald-600" />
+                    256-bit Encrypted UPI
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <ZapIcon className="w-3.5 h-3.5 text-[#996515]" />
+                    COD available with ₹{COD_ADVANCE_AMOUNT} prepaid fee
+                  </span>
                 </div>
               </div>
             )}
