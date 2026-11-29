@@ -101,9 +101,10 @@ export default function CartDrawer() {
   const codBalance = Math.max(0, finalTotal);
   const payableNow = formData.paymentMethod === "cod" ? codAdvance : finalTotal;
 
-  // Load user session whenever cart opens so checkout requires login & prefills customer details
+  // Load user session & pre-warm YouPI gateway whenever cart opens so payment launches fast
   useEffect(() => {
     if (!isOpen) return;
+    fetch("https://pay-api.dappersfit.com/health", { mode: "no-cors" }).catch(() => {});
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
@@ -244,8 +245,8 @@ export default function CartDrawer() {
     setIsInitiatingPayment(true);
 
     try {
-      try {
-        await createOrder({
+      const [, youpiRes] = await Promise.all([
+        createOrder({
           orderNumber: newId,
           userId: userSession?.userId,
           customerName: formData.fullName,
@@ -273,38 +274,35 @@ export default function CartDrawer() {
             quantity: it.quantity,
             imageUrl: it.imageUrl,
           })),
-        });
-      } catch {
-        // Non-blocking
-      }
-
-      const youpiRes = await fetch("/api/youpi/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: newId,
-          amount: chargeAmount,
-          customerName: formData.fullName,
-          customerPhone: formData.phone,
-          metadata: {
-            items: items.map((it) => ({
-              name: it.name,
-              brand: it.brand || "Luxury",
-              qty: it.quantity,
-              price: it.price,
-            })),
-            includeOgRolexBox: includeOgRolexBox && hasRolexInCart,
+        }).catch(() => null),
+        fetch("/api/youpi/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: newId,
+            amount: chargeAmount,
             customerName: formData.fullName,
             customerPhone: formData.phone,
-            shippingAddress: [formData.address, formData.city, formData.state, formData.pincode]
-              .filter(Boolean)
-              .join(", "),
-            paymentMode: isCod ? "COD_ADVANCE" : "UPI_FULL",
-            orderTotal: finalTotal,
-            codBalanceDue: balanceDue,
-          },
+            metadata: {
+              items: items.map((it) => ({
+                name: it.name,
+                brand: it.brand || "Luxury",
+                qty: it.quantity,
+                price: it.price,
+              })),
+              includeOgRolexBox: includeOgRolexBox && hasRolexInCart,
+              customerName: formData.fullName,
+              customerPhone: formData.phone,
+              shippingAddress: [formData.address, formData.city, formData.state, formData.pincode]
+                .filter(Boolean)
+                .join(", "),
+              paymentMode: isCod ? "COD_ADVANCE" : "UPI_FULL",
+              orderTotal: finalTotal,
+              codBalanceDue: balanceDue,
+            },
+          }),
         }),
-      });
+      ]);
       const youpiData = await youpiRes.json();
 
       if (!youpiData.success) {

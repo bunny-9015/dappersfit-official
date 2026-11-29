@@ -97,11 +97,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/logo-icon.png', type: 'image/png' },
-      { url: '/icon.png', type: 'image/png' },
+      { url: '/logo-icon.png?v=2', type: 'image/png' },
+      { url: '/favicon.ico?v=2', type: 'image/x-icon' },
     ],
-    shortcut: '/logo-icon.png',
-    apple: '/apple-icon.png',
+    shortcut: '/logo-icon.png?v=2',
+    apple: '/apple-icon.png?v=2',
   },
 }
 
@@ -109,20 +109,20 @@ import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
 import FloatingCartButton from "@/components/FloatingCartButton";
 import NavbarCartButton from "@/components/NavbarCartButton";
-import { getCurrentSession } from "@/lib/auth";
-import { getWhatsAppChatUrl, DEFAULT_WHATSAPP_NUMBER } from "@/lib/whatsapp";
+import { NavbarDesktopAuthLinks, NavbarRightAuthActions } from "@/components/NavbarAuthLinks";
+import { getWhatsAppChatUrl } from "@/lib/whatsapp";
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getCurrentSession();
-
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${cinzel.variable} ${playfair.variable} ${montserrat.variable} ${jakarta.variable} ${spaceGrotesk.variable}`}>
       <head>
+        <link rel="icon" href="/logo-icon.png?v=2" type="image/png" />
         <link rel="preconnect" href="https://pay.dappersfit.com" />
+        <link rel="preconnect" href="https://pay-api.dappersfit.com" />
         {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
           <Script id="meta-pixel" strategy="afterInteractive">
             {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${process.env.NEXT_PUBLIC_META_PIXEL_ID}');fbq('track','PageView');`}
@@ -203,44 +203,13 @@ export default async function RootLayout({
                       </svg>
                       <span>Instagram</span>
                     </a>
-                    {session && (
-                      <Link href="/account" className="border-transparent text-gray-700 hover:text-black inline-flex items-center px-1 pt-1 border-b-2 text-xs font-brand font-semibold uppercase tracking-wider">
-                        👤 My Orders
-                      </Link>
-                    )}
-                    {session?.role === "ADMIN" && (
-                      <Link href="/admin/orders" className="border-transparent text-amber-700 hover:text-black inline-flex items-center px-2 py-1 rounded-md text-xs font-brand font-bold uppercase tracking-wider bg-amber-50 border border-amber-200 ml-4 transition">
-                        👑 Admin Portal
-                      </Link>
-                    )}
+                    <NavbarDesktopAuthLinks />
                   </div>
                 </div>
 
                 {/* Right Nav Action: User, Admin (on mobile) & Cart */}
                 <div className="flex items-center space-x-2 sm:space-x-3">
-                  {session?.role === "ADMIN" && (
-                    <Link
-                      href="/admin/orders"
-                      className="inline-flex sm:hidden items-center px-2 py-1 rounded-lg text-xs font-brand font-bold bg-amber-50 text-amber-900 border border-amber-200 shadow-xs uppercase tracking-wider"
-                    >
-                      👑 Admin
-                    </Link>
-                  )}
-                  {session ? (
-                    <Link
-                      href="/account"
-                      className="inline-flex items-center gap-1 text-xs font-brand font-semibold text-gray-700 hover:text-black px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition"
-                    >
-                      <span>👤 {session.name.split(" ")[0]}</span>
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/login"
-                      className="inline-flex items-center text-xs font-brand font-bold uppercase tracking-wider bg-black text-white hover:bg-neutral-800 px-3.5 py-1.5 rounded-full transition shadow-xs"
-                    >
-                      Sign In
-                    </Link>
-                  )}
+                  <NavbarRightAuthActions />
                   <NavbarCartButton />
                 </div>
               </div>

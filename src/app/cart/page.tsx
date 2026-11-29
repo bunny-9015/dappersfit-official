@@ -99,6 +99,7 @@ export default function CartPage() {
   const payableNow = formData.paymentMethod === "cod" ? codAdvance : finalTotal;
 
   useEffect(() => {
+    fetch("https://pay-api.dappersfit.com/health", { mode: "no-cors" }).catch(() => {});
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
