@@ -323,7 +323,7 @@ export default function CartPage() {
       });
 
       const win = typeof window !== "undefined" ? (window as any) : null;
-      if (win && win.Youpi && typeof win.Youpi.pay === "function") {
+      if (win && win.Youpi && typeof win.Youpi.pay === "function" && !youpiData.isSimulator && youpiData.checkoutUrl) {
         try {
           await win.Youpi.pay({
             order_id: newId,

@@ -97,17 +97,24 @@ export async function createYoupiSession(
       metadata: metadata || undefined,
     };
 
-    const res = await fetch(`${YOUPI_API_URL}/api/v1/payments`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Merchant-Id": YOUPI_MERCHANT_ID,
-        "X-Merchant-Key": YOUPI_API_KEY,
-      },
-      body: JSON.stringify(payload),
-    });
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        res = await fetch(`${YOUPI_API_URL}/api/v1/payments`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Merchant-Id": YOUPI_MERCHANT_ID,
+            "X-Merchant-Key": YOUPI_API_KEY,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok || (res.status >= 400 && res.status < 500)) break;
+      } catch {}
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 1200));
+    }
 
-    if (res.ok) {
+    if (res && res.ok) {
       const data = await res.json();
       const pid = data.id || data.paymentId || data.sessionId;
       return {
